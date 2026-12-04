@@ -23,6 +23,7 @@ export const CMD_RESET_DEVICE = 0x0e
 export const CMD_GLOBAL_MIC_KILL = 0x10
 export const CMD_MIC_PRE_BUS = 0x12
 export const CMD_CHANNEL = 0x14
+export const CMD_OUTPUT_BUS = 0x1c
 
 export function getCommandName(cmdId: number): string {
 	switch (cmdId) {
@@ -50,6 +51,8 @@ export function getCommandName(cmdId: number): string {
 			return 'Device Setting'
 		case CMD_CHANNEL:
 			return 'Channel Setting'
+		case CMD_OUTPUT_BUS:
+			return 'Output Bus Setting'
 		case CMD_RESET_DEVICE:
 			return 'Reset Device'
 		case CMD_GLOBAL_MIC_KILL:
@@ -100,6 +103,24 @@ export function parseSettingId(id: string): { model: string; cmdId: number; base
 		cmdId: parseInt(cmdIdStr, 16),
 		baseId: parseInt(idStr, 16),
 	}
+}
+
+export function resolveWireChannel(
+	setting:
+		| { busCh?: number; wireChannels?: Record<string, number>; options?: { id?: string; default?: unknown }[] }
+		| undefined,
+	selected: number | undefined,
+): number | undefined {
+	const channel = selected ?? setting?.busCh
+	if (!setting?.wireChannels) return channel
+
+	// Keep Companion dropdown IDs stable for saved actions, feedbacks and expressions.
+	const logicalChannel = channel ?? setting.options?.find((option) => option.id === 'busCh')?.default
+	const mappedChannel =
+		typeof logicalChannel === 'number' || typeof logicalChannel === 'string'
+			? setting.wireChannels[logicalChannel]
+			: undefined
+	return typeof mappedChannel === 'number' ? mappedChannel : undefined
 }
 
 export function modelDistance(modelA: string, modelB: string): number {

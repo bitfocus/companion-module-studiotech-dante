@@ -1,0 +1,458 @@
+{
+	"model": "354",
+	"cmdSchema": [
+		{
+			"cmd_id": 18,
+			"id": 19,
+			"name": "Microphone Preamplifier Gain",
+			"options": [
+				{
+					"id": "value",
+					"label": "Microphone Preamplifier Gain",
+					"type": "dropdown",
+					"choices": [
+						{ "id": 12, "label": "12 dB" },
+						{ "id": 18, "label": "18 dB" },
+						{ "id": 24, "label": "24 dB" },
+						{ "id": 30, "label": "30 dB" },
+						{ "id": 36, "label": "36 dB" }
+					],
+					"default": 24
+				}
+			],
+			"busCh": 0
+		},
+		{
+			"cmd_id": 20,
+			"id": 0,
+			"name": "Talk Channel — Button Action",
+			"options": [
+				{
+					"id": "busCh",
+					"label": "Talk Channel",
+					"type": "dropdown",
+					"choices": [
+						{ "id": 0, "label": "Channel 1" },
+						{ "id": 1, "label": "Channel 2" },
+						{ "id": 2, "label": "Channel 3" },
+						{ "id": 3, "label": "Channel 4" }
+					],
+					"default": 0
+				},
+				{
+					"id": "value",
+					"label": "Button Action",
+					"type": "dropdown",
+					"choices": [
+						{ "id": 1, "label": "Momentary" },
+						{ "id": 2, "label": "Tap to latch" },
+						{ "id": 3, "label": "Momentary or tap to latch" },
+						{ "id": 4, "label": "Disabled" }
+					],
+					"default": 2
+				}
+			]
+		},
+		{
+			"cmd_id": 20,
+			"id": 3,
+			"name": "Talk Channel — Button Function",
+			"options": [
+				{
+					"id": "busCh",
+					"label": "Talk Channel",
+					"type": "dropdown",
+					"choices": [
+						{ "id": 0, "label": "Channel 1" },
+						{ "id": 1, "label": "Channel 2" },
+						{ "id": 2, "label": "Channel 3" },
+						{ "id": 3, "label": "Channel 4" }
+					],
+					"default": 0
+				},
+				{
+					"id": "value",
+					"label": "Button Function",
+					"type": "dropdown",
+					"choices": [
+						{ "id": 0, "label": "Microphone only" },
+						{ "id": 14, "label": "Play preamble once, then microphone" },
+						{ "id": 15, "label": "Play preamble once with microphone" },
+						{ "id": 9, "label": "Play preamble once, interruptible" },
+						{ "id": 11, "label": "Play preamble once to completion" },
+						{ "id": 12, "label": "Loop preamble, interruptible" },
+						{ "id": 13, "label": "Loop preamble and finish current playback before stopping" }
+					],
+					"default": 0
+				}
+			]
+		},
+		{
+			"cmd_id": 20,
+			"id": 4,
+			"name": "Talk Channel — Program Audio Dim",
+			"options": [
+				{
+					"id": "busCh",
+					"label": "Talk Channel",
+					"type": "dropdown",
+					"choices": [
+						{ "id": 0, "label": "Channel 1" },
+						{ "id": 1, "label": "Channel 2" },
+						{ "id": 2, "label": "Channel 3" },
+						{ "id": 3, "label": "Channel 4" }
+					],
+					"default": 0
+				},
+				{
+					"id": "value",
+					"label": "Program Audio Dim",
+					"type": "dropdown",
+					"choices": [
+						{ "id": 0, "label": "0 dB" },
+						{ "id": 5, "label": "5 dB" },
+						{ "id": 10, "label": "10 dB" },
+						{ "id": 15, "label": "15 dB" },
+						{ "id": 20, "label": "20 dB" },
+						{ "id": 255, "label": "Full mute" }
+					],
+					"default": 15
+				}
+			]
+		},
+		{
+			"cmd_id": 20,
+			"id": 5,
+			"name": "Talk Channel — Call Receive Action",
+			"options": [
+				{
+					"id": "busCh",
+					"label": "Talk Channel",
+					"type": "dropdown",
+					"choices": [
+						{ "id": 0, "label": "Channel 1" },
+						{ "id": 1, "label": "Channel 2" },
+						{ "id": 2, "label": "Channel 3" },
+						{ "id": 3, "label": "Channel 4" }
+					],
+					"default": 0
+				},
+				{
+					"id": "value",
+					"label": "Call Receive Action",
+					"type": "dropdown",
+					"choices": [
+						{ "id": 0, "label": "None" },
+						{ "id": 1, "label": "Flash button and keep button active" },
+						{ "id": 3, "label": "Flash and disable button" }
+					],
+					"default": 0,
+					"tooltip": "Requires Model 354 firmware 2.00 or later"
+				}
+			]
+		},
+		{
+			"cmd_id": 20,
+			"id": 10,
+			"name": "Talk Channel — Preamble Audio Source",
+			"options": [
+				{
+					"id": "busCh",
+					"label": "Talk Channel",
+					"type": "dropdown",
+					"choices": [
+						{ "id": 0, "label": "Channel 1" },
+						{ "id": 1, "label": "Channel 2" },
+						{ "id": 2, "label": "Channel 3" },
+						{ "id": 3, "label": "Channel 4" }
+					],
+					"default": 0
+				},
+				{
+					"id": "value",
+					"label": "Preamble Audio Source",
+					"type": "dropdown",
+					"choices": [
+						{ "id": 1, "label": "File 1" },
+						{ "id": 2, "label": "File 2" }
+					],
+					"default": 1
+				}
+			]
+		},
+		{
+			"cmd_id": 20,
+			"id": 11,
+			"name": "Talk Channel — Channel Status Signal",
+			"options": [
+				{
+					"id": "busCh",
+					"label": "Talk Channel",
+					"type": "dropdown",
+					"choices": [
+						{ "id": 0, "label": "Channel 1" },
+						{ "id": 1, "label": "Channel 2" },
+						{ "id": 2, "label": "Channel 3" },
+						{ "id": 3, "label": "Channel 4" }
+					],
+					"default": 0
+				},
+				{
+					"id": "value",
+					"label": "Channel Status Signal",
+					"type": "dropdown",
+					"choices": [
+						{ "id": 0, "label": "None" },
+						{ "id": 2, "label": "18 kHz when preamble or mic is active" },
+						{ "id": 4, "label": "20 kHz when preamble or mic is active" },
+						{ "id": 6, "label": "20 kHz when idle, 18 kHz when preamble or mic is active" },
+						{ "id": 5, "label": "20 kHz when receiver is active, no tone during preamble or mic" },
+						{ "id": 7, "label": "16 kHz when receiver is inactive, 20 kHz when active, 18 kHz during preamble or mic" }
+					],
+					"default": 0
+				}
+			]
+		},
+		{
+			"cmd_id": 20,
+			"id": 12,
+			"name": "Talk Channel — Program Audio Source",
+			"options": [
+				{
+					"id": "busCh",
+					"label": "Talk Channel",
+					"type": "dropdown",
+					"choices": [
+						{ "id": 0, "label": "Channel 1" },
+						{ "id": 1, "label": "Channel 2" },
+						{ "id": 2, "label": "Channel 3" },
+						{ "id": 3, "label": "Channel 4" }
+					],
+					"default": 0
+				},
+				{
+					"id": "value",
+					"label": "Program Audio Source",
+					"type": "dropdown",
+					"choices": [
+						{ "id": 0, "label": "None" },
+						{ "id": 1, "label": "Channel 1" },
+						{ "id": 2, "label": "Channel 2" },
+						{ "id": 3, "label": "Channel 3" },
+						{ "id": 4, "label": "Channel 4" }
+					],
+					"default": 0
+				}
+			]
+		},
+		{
+			"cmd_id": 28,
+			"id": 0,
+			"name": "Monitor Output — Audio Source",
+			"options": [
+				{
+					"id": "value",
+					"label": "Audio Source",
+					"type": "dropdown",
+					"choices": [
+						{ "id": 0, "label": "None" },
+						{ "id": 1, "label": "Channel 1" },
+						{ "id": 2, "label": "Channel 2" },
+						{ "id": 3, "label": "Channel 3" },
+						{ "id": 4, "label": "Channel 4" },
+						{ "id": 9, "label": "Channels 1–3 using button 4" }
+					],
+					"default": 0,
+					"tooltip": "Selectable mode uses button 4 to select the monitor source and routes the monitor to Dante transmitter 4."
+				}
+			],
+			"busCh": 2
+		},
+		{
+			"cmd_id": 28,
+			"id": 2,
+			"name": "Monitor Output — Dim when Preamble or Mic Is Active",
+			"options": [
+				{
+					"id": "value",
+					"label": "Dim when Preamble or Mic Is Active",
+					"type": "dropdown",
+					"choices": [
+						{ "id": 0, "label": "0 dB" },
+						{ "id": 5, "label": "5 dB" },
+						{ "id": 10, "label": "10 dB" },
+						{ "id": 15, "label": "15 dB" },
+						{ "id": 20, "label": "20 dB" },
+						{ "id": 255, "label": "Full mute" }
+					],
+					"default": 0
+				}
+			],
+			"busCh": 2
+		},
+		{
+			"cmd_id": 28,
+			"id": 3,
+			"name": "Monitor Output — Overall Level",
+			"options": [
+				{
+					"id": "value",
+					"label": "Overall Level",
+					"type": "dropdown",
+					"choices": [
+						{ "id": 3, "label": "Fixed −10 dBu" },
+						{ "id": 4, "label": "Fixed 0 dBu" },
+						{ "id": 2, "label": "Adjustable from front panel" }
+					],
+					"default": 2
+				}
+			],
+			"busCh": 2
+		},
+		{
+			"cmd_id": 28,
+			"id": 5,
+			"name": "Monitor Output — Preamble Audio Level",
+			"options": [
+				{
+					"id": "value",
+					"label": "Preamble Audio Level",
+					"type": "dropdown",
+					"choices": [
+						{ "id": 0, "label": "Off" },
+						{ "id": 1, "label": "Low" },
+						{ "id": 2, "label": "Medium low" },
+						{ "id": 3, "label": "Medium" },
+						{ "id": 4, "label": "Medium high" },
+						{ "id": 5, "label": "High" }
+					],
+					"default": 0
+				}
+			],
+			"busCh": 2
+		},
+		{
+			"cmd_id": 28,
+			"id": 6,
+			"name": "Monitor Output — Microphone Audio Level",
+			"options": [
+				{
+					"id": "value",
+					"label": "Microphone Audio Level",
+					"type": "dropdown",
+					"choices": [
+						{ "id": 0, "label": "Off" },
+						{ "id": 1, "label": "Low" },
+						{ "id": 2, "label": "Medium low" },
+						{ "id": 3, "label": "Medium" },
+						{ "id": 4, "label": "Medium high" },
+						{ "id": 5, "label": "High" }
+					],
+					"default": 0
+				}
+			],
+			"busCh": 2
+		},
+		{
+			"cmd_id": 9,
+			"id": 4,
+			"name": "System — Button LED Intensity",
+			"options": [
+				{
+					"id": "value",
+					"label": "Button LED Intensity",
+					"type": "dropdown",
+					"choices": [
+						{ "id": 0, "label": "Low" },
+						{ "id": 1, "label": "High" }
+					],
+					"default": 1
+				}
+			]
+		},
+		{
+			"cmd_id": 9,
+			"id": 32,
+			"name": "Preamble Audio — Allow Preamble Audio Updates via USB",
+			"options": [
+				{
+					"id": "value",
+					"label": "Allow Preamble Audio Updates via USB",
+					"type": "dropdown",
+					"choices": [
+						{ "id": 0, "label": "No" },
+						{ "id": 1, "label": "Yes" }
+					],
+					"default": 1
+				}
+			]
+		},
+		{
+			"cmd_id": 9,
+			"id": 33,
+			"name": "System — Button LED Action",
+			"options": [
+				{
+					"id": "value",
+					"label": "Button LED Action",
+					"type": "dropdown",
+					"choices": [
+						{ "id": 0, "label": "Red when off, green when on" },
+						{ "id": 1, "label": "Green when off, red when on" },
+						{ "id": 2, "label": "Unlit when off, green when on" },
+						{ "id": 3, "label": "Unlit when off, red when on" }
+					],
+					"default": 0
+				}
+			]
+		},
+		{
+			"cmd_id": 9,
+			"id": 34,
+			"name": "Preamble Audio — File 1 Level Trim",
+			"options": [
+				{
+					"id": "value",
+					"label": "File 1 Level Trim",
+					"type": "dropdown",
+					"choices": [
+						{ "id": 244, "label": "-12 dB" },
+						{ "id": 247, "label": "-9 dB" },
+						{ "id": 250, "label": "-6 dB" },
+						{ "id": 253, "label": "-3 dB" },
+						{ "id": 0, "label": "0 dB" },
+						{ "id": 3, "label": "+3 dB" },
+						{ "id": 6, "label": "+6 dB" },
+						{ "id": 9, "label": "+9 dB" },
+						{ "id": 12, "label": "+12 dB" }
+					],
+					"default": 0
+				}
+			]
+		},
+		{
+			"cmd_id": 9,
+			"id": 35,
+			"name": "Preamble Audio — File 2 Level Trim",
+			"options": [
+				{
+					"id": "value",
+					"label": "File 2 Level Trim",
+					"type": "dropdown",
+					"choices": [
+						{ "id": 244, "label": "-12 dB" },
+						{ "id": 247, "label": "-9 dB" },
+						{ "id": 250, "label": "-6 dB" },
+						{ "id": 253, "label": "-3 dB" },
+						{ "id": 0, "label": "0 dB" },
+						{ "id": 3, "label": "+3 dB" },
+						{ "id": 6, "label": "+6 dB" },
+						{ "id": 9, "label": "+9 dB" },
+						{ "id": 12, "label": "+12 dB" }
+					],
+					"default": 0
+				}
+			]
+		}
+	]
+}

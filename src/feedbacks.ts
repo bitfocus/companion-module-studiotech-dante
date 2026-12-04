@@ -1,7 +1,7 @@
 import ModuleInstance from './main.js'
 import { buildFeedbacks } from './build-commands.js'
 import { getDeviceSchemas } from './config.js'
-import { parseSettingId, getNormalizedSchemas, findActionForSetting } from './types.js'
+import { parseSettingId, getNormalizedSchemas, findActionForSetting, resolveWireChannel } from './types.js'
 
 function getLabelForValue(
 	schemas: Record<string, { model: string; cmdSchema: any[] }>,
@@ -45,21 +45,12 @@ export function UpdateFeedbacks(self: ModuleInstance): void {
 				const idAdd = feedbackEvent.options['idAdd'] ?? 0
 				const settingId = baseId + idAdd
 
-				let busCh = feedbackEvent.options['busCh']
-				if (busCh === undefined) {
-					const schemaAction = findActionForSetting(schemas, model, cmdId, settingId)
-					if (schemaAction?.busCh !== undefined) {
-						busCh = schemaAction.busCh
-					}
-				}
-				if (busCh === undefined) {
-					const rawAction = schemasRaw[model]?.cmdSchema?.find((a: any) => a.cmd_id === cmdId && a.id === settingId)
-					if (rawAction?.busCh !== undefined) {
-						busCh = rawAction.busCh
-					}
-				}
-
-				const current = self.stController.getSettingValue(ip, cmdId, settingId, busCh)
+				const schemaAction = findActionForSetting(schemas, model, cmdId, settingId)
+				const busCh = resolveWireChannel(schemaAction, feedbackEvent.options['busCh'])
+				const current =
+					schemaAction?.wireChannels && busCh === undefined
+						? undefined
+						: self.stController.getSettingValue(ip, cmdId, settingId, busCh)
 
 				if (feedbackId.endsWith('_bool')) {
 					return current !== undefined && current !== 0

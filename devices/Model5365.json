@@ -182,6 +182,7 @@
 			"cmd_id": 20,
 			"id": 17,
 			"name": "Analog Line Input Level",
+			"wireChannels": { "0": 2, "1": 3 },
 			"options": [
 				{
 					"id": "busCh",
@@ -241,17 +242,18 @@
 			"cmd_id": 20,
 			"id": 20,
 			"name": "Analog Line Outputs Routes To",
+			"wireChannels": { "2": 0, "3": 1 },
 			"options": [
 				{
 					"id": "busCh",
 					"label": "Input Channel",
 					"type": "dropdown",
 					"choices": [
-						{ "id": 2, "label": "Analog Line Input 1" },
-						{ "id": 3, "label": "Analog Line Input 2" }
+						{ "id": 2, "label": "Dante Input 1" },
+						{ "id": 3, "label": "Dante Input 2" }
 					],
 					"default": 2,
-					"tooltip": "Select which analog input to configure"
+					"tooltip": "Select which Dante input to configure"
 				},
 				{
 					"id": "value",
@@ -271,17 +273,18 @@
 			"cmd_id": 20,
 			"id": 22,
 			"name": "Analog Line Outputs Level",
+			"wireChannels": { "2": 0, "3": 1 },
 			"options": [
 				{
 					"id": "busCh",
 					"label": "Input Channel",
 					"type": "dropdown",
 					"choices": [
-						{ "id": 2, "label": "Analog Line Input 1" },
-						{ "id": 3, "label": "Analog Line Input 2" }
+						{ "id": 2, "label": "Dante Input 1" },
+						{ "id": 3, "label": "Dante Input 2" }
 					],
 					"default": 2,
-					"tooltip": "Select which analog input to configure"
+					"tooltip": "Select which Dante input to configure"
 				},
 				{
 					"id": "value",
