@@ -1,0 +1,121 @@
+{
+	"model": "395",
+	"cmdSchema": [
+		{
+			"cmd_id": 7,
+			"id": 0,
+			"name": "GPO Button Mode",
+			"options": [
+				{
+					"id": "idAdd",
+					"label": "GPO",
+					"type": "dropdown",
+					"choices": [
+						{ "id": 0, "label": "GPO 1" },
+						{ "id": 1, "label": "GPO 2" }
+					],
+					"default": 0,
+					"tooltip": "Select the GPO channel"
+				},
+				{
+					"id": "value",
+					"label": "Mode",
+					"type": "dropdown",
+					"choices": [
+						{ "id": 4, "label": "Disabled" },
+						{ "id": 1, "label": "Momentary" },
+						{ "id": 2, "label": "Latching" }
+					],
+					"default": 1,
+					"tooltip": "Set the button operating mode"
+				}
+			]
+		},
+		{
+			"cmd_id": 9,
+			"id": 62,
+			"name": "GPO Electrical Mode",
+			"options": [
+				{
+					"id": "idAdd",
+					"label": "GPO",
+					"type": "dropdown",
+					"choices": [
+						{ "id": 0, "label": "GPO 1" },
+						{ "id": 1, "label": "GPO 2" }
+					],
+					"default": 0,
+					"tooltip": "Select the GPO channel"
+				},
+				{
+					"id": "value",
+					"label": "Mode",
+					"type": "dropdown",
+					"choices": [
+						{ "id": 1, "label": "Logic (Sinks to Common)" },
+						{ "id": 2, "label": "Voltage Source (+12 V DC)" },
+						{ "id": 3, "label": "Voltage Source (+3.3 V DC)" }
+					],
+					"default": 1,
+					"tooltip": "Select the electrical mode that matches the connected equipment"
+				}
+			]
+		},
+		{
+			"cmd_id": 28,
+			"id": 0,
+			"name": "Dante Transmitter Audio Source",
+			"options": [
+				{
+					"id": "busCh",
+					"label": "Transmitter",
+					"type": "dropdown",
+					"choices": [
+						{ "id": 24, "label": "Dante Transmitter 1" },
+						{ "id": 25, "label": "Dante Transmitter 2" }
+					],
+					"default": 24,
+					"tooltip": "Select the Dante transmitter channel"
+				},
+				{
+					"id": "value",
+					"label": "Source",
+					"type": "dropdown",
+					"choices": [
+						{ "id": 0, "label": "Off" },
+						{ "id": 10, "label": "Dante Receiver 1" },
+						{ "id": 11, "label": "Dante Receiver 2" }
+					],
+					"default": 0,
+					"tooltip": "Select the audio source sent on the transmitter channel"
+				}
+			]
+		},
+		{
+			"cmd_id": 30,
+			"id": 30,
+			"readonly": true,
+			"name": "GPO Active State",
+			"options": [
+				{
+					"id": "idAdd",
+					"label": "GPO",
+					"type": "dropdown",
+					"choices": [
+						{ "id": 0, "label": "GPO 1" },
+						{ "id": 1, "label": "GPO 2" }
+					],
+					"default": 0,
+					"tooltip": "Select the GPO channel"
+				},
+				{
+					"id": "value",
+					"label": "State",
+					"type": "checkbox",
+					"default": false,
+					"tooltip": "Read-only activity status of the GPO channel"
+				}
+			]
+		}
+	]
+}

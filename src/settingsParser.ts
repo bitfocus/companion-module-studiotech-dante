@@ -7,6 +7,7 @@ import {
 	CMD_CHANNEL,
 	CMD_GET_ALL_SETTINGS,
 	CMD_MIC_PRE_BUS,
+	CMD_OUTPUT_BUS,
 	CMD_SETTINGS_PUSH,
 	toHex,
 	bytesToHex,
@@ -95,7 +96,7 @@ function parseGetAllSettings_sectioned(buf: Buffer, model: string): ParsedSettin
 	const end = buf.length - 1
 	const out: ParsedSetting[] = []
 	const rgbIds = getRgbIds(model)
-	const commandsWithBusCh = [CMD_BUS_SET, CMD_MIC_PRE_BUS, CMD_CHANNEL]
+	const commandsWithBusCh = [CMD_BUS_SET, CMD_MIC_PRE_BUS, CMD_CHANNEL, CMD_OUTPUT_BUS]
 	const commandsRawValue = [CMD_MIC_PRE]
 
 	while (p + 2 < end) {

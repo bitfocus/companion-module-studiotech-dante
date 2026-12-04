@@ -15,10 +15,12 @@ Controls Studio Technologies Dante intercom and audio devices over your Dante ne
 | 214 / 214A / 216A  | Announcer Console             |
 | 232 / 234 / 236    | Announcer Console             |
 | 348                | Broadcast Console (8-channel) |
+| 354 / 354A         | Talk Station                  |
 | 370A / 373A / 374A | Desktop Intercom Station      |
 | 381                | On-Air Beltpack               |
 | 391                | Alerting Unit                 |
 | 392                | Visual Indicator Unit         |
+| 394 / 395          | GPI/GPO Interface             |
 | 545DC              | Party-Line Interface          |
 | 5205               | Mic/Line to Dante             |
 | 5304               | Dante Intercom Station        |
