@@ -1,6 +1,6 @@
 ## Companion Module for Studio Technologies Dante Devices
 
-### v0.7.7
+### v0.7.9
 
 Controls Studio Technologies Dante intercom and audio devices over your Dante network.
 
@@ -31,13 +31,12 @@ Controls Studio Technologies Dante intercom and audio devices over your Dante ne
 
 #### Configuration
 
-The module discovers Studio Technologies devices automatically on your Dante network. Two connection modes are available:
+Opening the connection's configuration panel starts a discovery scan. Devices appear in the **Device** dropdown as they respond. The scan ends 30 seconds after you save the configuration or the selected device is ready, whichever happens first, and lasts at most 60 seconds. If the selected device is already online, the scan starts with a 30-second window.
 
 **Auto Mode (Recommended)**
 
-1. Leave **Host IP** blank.
-2. Open the module's configuration page — discovered devices will appear in the **Device** dropdown.
-3. Select the device you want to control. The module will track that device by its MAC address even if its IP changes.
+1. Open the connection's configuration panel and select your device from the **Device** dropdown.
+2. Save the configuration. Companion remembers the device by MAC address and looks for it again at startup.
 
 **Manual Mode**
 
@@ -73,13 +72,13 @@ Each setting also has one or two feedback types:
 
 #### Variables
 
-Each device setting is exposed as a Companion variable, updated automatically whenever the device reports a state change. Variable names follow the pattern `[model]_[cmd]_[id]`.
+The module exposes Companion variables containing information about the connected device.
 
 ---
 
 #### Troubleshooting
 
-- **Status shows "Discovering…" and stays there** — ensure the Companion host is on the same Dante network segment as the device, and that multicast UDP traffic is not blocked.
+- **Device is missing from the dropdown** — if it was powered on after the scan ended, close and reopen the configuration panel to start another scan. Check that the Companion host is on the same Dante network segment and can receive multicast UDP traffic.
 - **Status shows "Model mismatch"** — the device at the configured IP is a different model than selected. Correct the model in configuration.
 - **Actions are greyed out / not listed** — the device JSON schema has not been created yet. Add a **GLOBAL: Get All Settings** action and trigger it once to generate the schema.
 - **Commands are blocked** — the device IP is not authorized. Check that the IP and model match, or switch to Auto mode and select the device from the dropdown.

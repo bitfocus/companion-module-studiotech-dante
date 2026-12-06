@@ -14,6 +14,8 @@ import { StController } from './stcontroller.js'
 import type { DeviceInfo } from './types.js'
 
 const logger = createModuleLogger('ModuleInstance')
+const DISCOVERY_WINDOW_MS = 30_000
+const DISCOVERY_MAX_MS = 60_000
 
 export type ModuleTypes = InstanceTypes & {
 	config: ModuleConfig
@@ -23,6 +25,11 @@ export default class ModuleInstance extends InstanceBase<ModuleTypes> {
 	config!: ModuleConfig
 	stController!: StController
 	private discoveredDevices: DeviceInfo[] = []
+	private discovery?: { abort: AbortController; timer: NodeJS.Timeout; deadline: number }
+	private dropdownRefreshUntil = 0
+	private destroyed = false
+	private controlledHost = ''
+	private targetSetup: Promise<void> = Promise.resolve()
 	activeModel: string = ''
 
 	constructor(internal: unknown) {
@@ -34,94 +41,123 @@ export default class ModuleInstance extends InstanceBase<ModuleTypes> {
 		if (!this.stController) {
 			this.stController = new StController()
 		}
-		this.updateStatus(InstanceStatus.Connecting, 'Discovering devices...')
 		this.stController.setFeedbackCallback((feedbackId: string) => {
 			this.checkFeedbacks(feedbackId)
 		})
-		this.runDiscovery().catch((e) => {
-			logger.error(`Discovery failed: ${e}`)
-		})
+		if (config.deviceMac) this.startDiscovery()
+		void this.queueTargetSetup()
 	}
 
-	private async runDiscovery(): Promise<void> {
-		logger.info('Starting device discovery...')
-		this.discoveredDevices = await this.stController.discoverDevices()
-		let effectiveModel: string
-		if (this.discoveredDevices.length === 0) {
-			if (this.config.deviceMac) {
-				logger.warn(`Saved device MAC "${this.config.deviceMac}" not found during discovery — stopping`)
-				this.updateStatus(InstanceStatus.ConnectionFailure, `[${this.config.deviceMac}] not found`)
-				return
-			}
-			const manualModel = this.config.activeModel
-			if (!this.config.host || !manualModel) {
-				logger.warn('No devices discovered and no manual IP/model configured')
-				return
-			}
-			logger.info('No devices discovered — will probe manual IP during authorization')
-			effectiveModel = manualModel
-		} else {
-			logger.info(`Discovered ${this.discoveredDevices.length} device(s):`)
-			for (const d of this.discoveredDevices) {
-				logger.info(`  - Model ${d.model} ${d.manufacturer ?? ''} @ ${d.ip}`)
-			}
-			for (const device of this.discoveredDevices) {
-				this.stController.authorizeDevice(device.ip)
-			}
-			for (const device of this.discoveredDevices) {
-				try {
-					const firmware = await this.stController.requestFirmwareVersion(device.ip)
-					device.firmwareMain = firmware
-					logger.info(`  - ${device.ip}: Firmware ${firmware}, Dante ${device.danteFirmware}`)
-				} catch (e) {
-					logger.warn(`  - ${device.ip}: Failed to get firmware: ${e}`)
-					device.firmwareMain = 'Unknown'
-				}
-			}
+	private startDiscovery(): void {
+		if (!this.stController || this.destroyed || this.discovery) return
 
-			effectiveModel = resolveModel(this.config, this.discoveredDevices)
-
-			if (!effectiveModel && this.config.deviceMac) {
-				logger.warn(`Saved device MAC "${this.config.deviceMac}" not found among discovered devices — stopping`)
-				this.updateStatus(InstanceStatus.ConnectionFailure, `[${this.config.deviceMac}] not found`)
-				return
-			}
+		const abort = new AbortController()
+		const discovery = {
+			abort,
+			timer: setTimeout(() => abort.abort(), DISCOVERY_MAX_MS),
+			deadline: Date.now() + DISCOVERY_MAX_MS,
 		}
+		this.discovery = discovery
+		if (this.controlledHost && this.controlledHost === this.host) this.limitDiscoveryWindow()
+		logger.info('Starting device discovery...')
 
-		this.syncModel(effectiveModel)
-		const targetHost = this.host
-		await this.verifyAuthorization('', targetHost)
-		this.updateActions()
-		this.updateFeedbacks()
-		this.updateVariableDefinitions()
-		this.updateVariableValues()
+		void this.stController
+			.discoverDevices((device) => this.onDiscovered(device), abort.signal)
+			.catch((err) => logger.error(`Discovery failed: ${err}`))
+			.finally(() => {
+				clearTimeout(discovery.timer)
+				abort.abort()
+				this.discovery = undefined
+				if (!this.destroyed && this.config.deviceMac && !this.host) {
+					this.updateStatus(InstanceStatus.ConnectionFailure, `[${this.config.deviceMac}] not found`)
+				}
+			})
+	}
 
-		logger.info('Device discovery complete')
+	private limitDiscoveryWindow(): void {
+		const discovery = this.discovery
+		if (!discovery) return
+		const deadline = Date.now() + DISCOVERY_WINDOW_MS
+		if (deadline >= discovery.deadline) return
+		discovery.deadline = deadline
+		clearTimeout(discovery.timer)
+		discovery.timer = setTimeout(() => discovery.abort.abort(), DISCOVERY_WINDOW_MS)
+	}
+
+	private onDiscovered(device: DeviceInfo): void {
+		if (this.discovery?.abort.signal.aborted) return
+		const index = this.discoveredDevices.findIndex((entry) => entry.mac === device.mac)
+		const previous = this.discoveredDevices[index]
+		if (previous?.ip === device.ip && previous.model === device.model) return
+
+		if (previous) this.discoveredDevices[index] = device
+		else this.discoveredDevices.push(device)
+
+		// Companion can request the fields again after this save, even if the scan just ended.
+		this.dropdownRefreshUntil = Date.now() + 1000
+		this.saveConfig(this.config)
+
+		const isSelected = this.config.deviceMac ? device.mac === this.config.deviceMac : device.ip === this.config.host
+		if (isSelected) void this.queueTargetSetup()
 	}
 
 	async destroy(): Promise<void> {
+		this.destroyed = true
+		this.discovery?.abort.abort()
 		this.stController?.close()
 		logger.debug('destroy')
 	}
 
 	async configUpdated(config: ModuleConfig): Promise<void> {
-		const previousHost = this.host
 		this.config = config
-		const effectiveModel = resolveModel(config, this.discoveredDevices)
-		this.syncModel(effectiveModel)
-		this.updateVariableValues()
-		const newHost = this.host
-		await this.verifyAuthorization(previousHost, newHost)
-		this.updateActions()
-		this.updateFeedbacks()
-		this.updateVariableDefinitions()
-		this.updateVariableValues()
+		if (config.deviceMac && !this.host) this.startDiscovery()
+		this.limitDiscoveryWindow()
+		await this.queueTargetSetup()
 	}
 
-	private async verifyAuthorization(previousHost: string, newHost: string): Promise<void> {
+	private async queueTargetSetup(): Promise<void> {
+		const config = this.config
+		this.targetSetup = this.targetSetup
+			.then(async () => {
+				if (this.destroyed || this.config !== config) return
+				const model = resolveModel(config, this.discoveredDevices)
+				const host = this.host
+				this.syncModel(model)
+				const ready = await this.verifyAuthorization(this.controlledHost, host)
+				this.controlledHost = ready ? host : ''
+				if (this.destroyed || this.config !== config || this.host !== host) return
+
+				if (ready) {
+					this.limitDiscoveryWindow()
+					const device = this.discoveredDevices.find((entry) => entry.ip === host)
+					if (device && device.firmwareMain === undefined) {
+						device.firmwareMain = await this.stController.requestFirmwareVersion(host).catch((err) => {
+							logger.warn(`Failed to get firmware from ${host}: ${err}`)
+							return 'Unknown'
+						})
+					}
+				} else if (!host) {
+					if (config.deviceMac) {
+						this.updateStatus(InstanceStatus.Connecting, `Waiting for [${config.deviceMac}]`)
+					} else {
+						this.updateStatus(InstanceStatus.BadConfig, 'Select a device or enter a target IP')
+					}
+				}
+
+				if (this.destroyed || this.config !== config || this.host !== host) return
+				this.updateActions()
+				this.updateFeedbacks()
+				this.updateVariableDefinitions()
+				this.updateVariableValues()
+			})
+			.catch((err) => logger.error(`Device setup failed: ${err}`))
+		return this.targetSetup
+	}
+
+	private async verifyAuthorization(previousHost: string, newHost: string): Promise<boolean> {
 		if (!newHost) {
 			if (previousHost) this.stController.revokeDevice(previousHost)
-			return
+			return false
 		}
 
 		if (this.config.deviceMac) {
@@ -130,7 +166,7 @@ export default class ModuleInstance extends InstanceBase<ModuleTypes> {
 			if (!device) {
 				logger.warn(`Device MAC "${this.config.deviceMac}" not found in current discovery — not authorizing`)
 				if (previousHost) this.stController.revokeDevice(previousHost)
-				return
+				return false
 			}
 
 			if (previousHost && previousHost !== newHost) {
@@ -144,7 +180,7 @@ export default class ModuleInstance extends InstanceBase<ModuleTypes> {
 				await this.fetchSettingsAndEnsureSchema(device.model, newHost)
 			}
 			this.updateStatus(InstanceStatus.Ok, `Model ${device.model} @ ${newHost}`)
-			return
+			return true
 		}
 
 		// Manual mode — config.host + config.activeModel must match
@@ -162,6 +198,7 @@ export default class ModuleInstance extends InstanceBase<ModuleTypes> {
 					await this.fetchSettingsAndEnsureSchema(manualModel, newHost)
 				}
 				this.updateStatus(InstanceStatus.Ok, `Model ${manualModel} @ ${newHost}`)
+				return true
 			} else {
 				logger.error(
 					`Device selected (Model ${manualModel}) does not match detected device (Model ${discoveredAtIp.model}) at ${newHost} — commands blocked`,
@@ -172,7 +209,7 @@ export default class ModuleInstance extends InstanceBase<ModuleTypes> {
 					`Model mismatch: expected ${manualModel}, got ${discoveredAtIp.model}`,
 				)
 			}
-			return
+			return false
 		}
 
 		logger.info(`${newHost} not in discovered list — probing`)
@@ -196,7 +233,9 @@ export default class ModuleInstance extends InstanceBase<ModuleTypes> {
 			this.stController.authorizeDevice(newHost)
 			await this.fetchSettingsAndEnsureSchema(manualModel, newHost)
 			this.updateStatus(InstanceStatus.Ok, `Model ${probed.model} @ ${newHost}`)
+			return true
 		}
+		return false
 	}
 
 	private async fetchSettingsAndEnsureSchema(model: string, ip: string): Promise<void> {
@@ -231,7 +270,8 @@ export default class ModuleInstance extends InstanceBase<ModuleTypes> {
 	}
 
 	getConfigFields(): SomeCompanionConfigField[] {
-		return GetConfigFields(this.discoveredDevices)
+		if (Date.now() >= this.dropdownRefreshUntil) this.startDiscovery()
+		return GetConfigFields(this.discoveredDevices, this.config?.deviceMac)
 	}
 
 	get host(): string {

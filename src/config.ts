@@ -81,7 +81,7 @@ function loadAvailableModels(): string[] {
 	return Object.keys(schemas).sort()
 }
 
-export function GetConfigFields(discoveredDevices: DeviceInfo[] = []): SomeCompanionConfigField[] {
+export function GetConfigFields(discoveredDevices: DeviceInfo[] = [], selectedMac = ''): SomeCompanionConfigField[] {
 	const models = loadAvailableModels()
 
 	const deviceChoices = [
@@ -91,6 +91,9 @@ export function GetConfigFields(discoveredDevices: DeviceInfo[] = []): SomeCompa
 			label: `Model ${d.model} [${d.mac}] @ ${d.ip}`,
 		})),
 	]
+	if (selectedMac && !discoveredDevices.some((device) => device.mac === selectedMac)) {
+		deviceChoices.push({ id: selectedMac, label: `Waiting for [${selectedMac}]` })
+	}
 
 	return [
 		{

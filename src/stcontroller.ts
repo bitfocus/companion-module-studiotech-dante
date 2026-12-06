@@ -254,20 +254,14 @@ export class StController {
 		return response
 	}
 
-	public async discoverDevices(timeoutMs = 5000): Promise<DeviceInfo[]> {
+	public async discoverDevices(onDevice: (device: DeviceInfo) => void, signal: AbortSignal): Promise<void> {
 		const DISCOVERY_KEY = '__discovery__'
-		const foundDevices: DeviceInfo[] = []
+		await this.txReady
+		if (signal.aborted) return
 
-		this.discoveryListeners.set(DISCOVERY_KEY, (device: DeviceInfo) => {
-			if (!foundDevices.some((d) => d.ip === device.ip)) {
-				foundDevices.push(device)
-			}
-		})
-
+		this.discoveryListeners.set(DISCOVERY_KEY, onDevice)
 		try {
-			await this.txReady
-			await discoverDevices(this.txSocket, async (destIp) => this.ensureMembershipFor(destIp), timeoutMs)
-			return foundDevices
+			await discoverDevices(this.txSocket, async (destIp) => this.ensureMembershipFor(destIp), signal)
 		} finally {
 			this.discoveryListeners.delete(DISCOVERY_KEY)
 		}

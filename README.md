@@ -4,7 +4,11 @@ See [HELP.md](./companion/HELP.md) and [LICENSE](./LICENSE)
 
 Change log:
 
-### v0.7.7
+### v0.7.9
+
+- Improve discovery
+
+#### v0.7.7
 
 - Add Model 381
 

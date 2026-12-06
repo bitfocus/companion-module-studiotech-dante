@@ -156,19 +156,21 @@ export async function getLocalAddressForDestination(destIp: string): Promise<str
 export async function discoverDevices(
 	txSocket: dgram.Socket,
 	ensureMembership: (destIp: string) => Promise<void>,
-	timeoutMs = 5000,
+	signal: AbortSignal,
 ): Promise<void> {
+	if (signal.aborted) return
 	const DANTE_ANNOUNCE_GROUP = '224.0.0.233'
 	const DANTE_ANNOUNCE_PORT = 8708
 	const DEFAULT_PORT = 8700
 
-	const queriedIps = new Set<string>()
+	const nextQueryAt = new Map<string, number>()
 
-	return new Promise<void>((resolve) => {
+	return new Promise<void>((resolve, reject) => {
 		const announceSocket = dgram.createSocket({ type: 'udp4', reuseAddr: true })
 		const joinedInterfaces: string[] = []
 
 		const cleanup = () => {
+			signal.removeEventListener('abort', onAbort)
 			for (const iface of joinedInterfaces) {
 				try {
 					announceSocket.dropMembership(DANTE_ANNOUNCE_GROUP, iface)
@@ -181,14 +183,17 @@ export async function discoverDevices(
 			} catch {
 				/* ignore */
 			}
-			resolve()
 		}
 
-		const timer = setTimeout(cleanup, timeoutMs)
-		timer.unref?.()
+		const onAbort = () => {
+			cleanup()
+			resolve()
+		}
+		signal.addEventListener('abort', onAbort, { once: true })
 
 		announceSocket.on('error', (err) => {
-			logger.warn(`Announce socket error: ${err.message}`)
+			cleanup()
+			reject(err)
 		})
 
 		announceSocket.on('message', (msg, rinfo) => {
@@ -197,12 +202,14 @@ export async function discoverDevices(
 			if (msg.readUInt16BE(0) !== 0xfffe) return
 			if (msg.subarray(16, 24).toString('ascii') !== 'Audinate') return
 
-			if (queriedIps.has(srcIp)) return
-			queriedIps.add(srcIp)
+			const now = Date.now()
+			if ((nextQueryAt.get(srcIp) ?? 0) > now) return
+			nextQueryAt.set(srcIp, now + 5000)
 			logger.debug(`Announce from ${srcIp} — sending unicast query`)
 
 			const sendQuery = async () => {
 				await ensureMembership(srcIp)
+				if (signal.aborted) return
 				const query = buildDanteInfoRequest()
 				txSocket.send(query, DEFAULT_PORT, srcIp, (err) => {
 					if (err) logger.warn(`Unicast query to ${srcIp} failed: ${err.message}`)
