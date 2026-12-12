@@ -1,6 +1,6 @@
 ## Companion Module for Studio Technologies Dante Devices
 
-### v0.7.9
+### v0.7.10
 
 Controls Studio Technologies Dante intercom and audio devices over your Dante network.
 

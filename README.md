@@ -4,7 +4,12 @@ See [HELP.md](./companion/HELP.md) and [LICENSE](./LICENSE)
 
 Change log:
 
-### v0.7.9
+## v0.7.10
+
+- Correct the Model 5365 wire channels for analog input level, Dante-to-analog routing, and Dante-to-analog level.
+- Add Models 354, 354A 394 and 395
+
+#### v0.7.9
 
 - Improve discovery
 
