@@ -1,7 +1,7 @@
 import ModuleInstance from './main.js'
 import { buildActions } from './build-commands.js'
 import { getDevicesFolder, getDeviceSchema, getDeviceSchemas, reloadDeviceSchemas } from './config.js'
-import { parseSettingId, getNormalizedSchemas } from './types.js'
+import { parseSettingId, getNormalizedSchemas, resolveWireChannel } from './types.js'
 import { createModuleLogger } from '@companion-module/base'
 import path from 'path'
 
@@ -67,11 +67,12 @@ export function UpdateActions(self: ModuleInstance): void {
 			...action,
 			callback: async (event: any) => {
 				const ip = self.host
-				const busCh = event.options['busCh'] !== undefined ? event.options['busCh'] : rawAction?.busCh
+				const busCh = resolveWireChannel(rawAction, event.options['busCh'])
 				const value = rawAction?.value !== undefined ? rawAction.value : event.options['value']
 				const idAdd = event.options['idAdd'] ?? 0
 				const settingId = baseId + idAdd
 
+				if (rawAction?.wireChannels && busCh === undefined) throw new Error('Select a valid input channel')
 				await self.stController.sendAwaitAck(cmdId, busCh, settingId, value, ip)
 			},
 			...(rawAction?.value === undefined && {
@@ -79,10 +80,16 @@ export function UpdateActions(self: ModuleInstance): void {
 					const ip = self.host
 					const idAdd = event.options['idAdd'] ?? 0
 					const settingId = baseId + idAdd
-					const busCh = event.options['busCh'] !== undefined ? event.options['busCh'] : rawAction?.busCh
+					const busCh = resolveWireChannel(rawAction, event.options['busCh'])
 
+					if (rawAction?.wireChannels && busCh === undefined) return undefined
 					const current = self.stController.getSettingValue(ip, cmdId, settingId, busCh)
-					if (current === undefined) return undefined
+					const valueChoices = rawAction?.options?.find(
+						(option: any) => option.id === 'value' && option.type === 'dropdown',
+					)?.choices
+					if (current === undefined || (valueChoices && !valueChoices.some((choice: any) => choice.id === current))) {
+						return undefined
+					}
 
 					return { ...event.options, value: current }
 				},
